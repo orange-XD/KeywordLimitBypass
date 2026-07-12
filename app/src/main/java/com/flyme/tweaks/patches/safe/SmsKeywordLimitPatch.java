@@ -1,44 +1,46 @@
-package com.meizu.safe.hook.keywordbypass;
+package com.flyme.tweaks.patches.safe;
 
 import android.text.InputFilter;
 import android.widget.TextView;
 
-import de.robv.android.xposed.IXposedHookLoadPackage;
+import com.flyme.tweaks.patches.Patch;
+import com.flyme.tweaks.util.LogX;
+
 import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedBridge;
 import de.robv.android.xposed.XposedHelpers;
 import de.robv.android.xposed.callbacks.XC_LoadPackage;
 
 /**
- * Bypass Meizu Safe SMS keyword limits (v12.1.48):
- * - count: 50  (SmsKeyWordActivity.n0) — skip check, open dialog
- * - length: 10 (SmsKeyWordActivity.t0 + $n InputFilter)
- *
- * Method names are obfuscated; may change with app version.
+ * Meizu Safe SMS keyword UI limits (verified on 12.1.48):
+ * - count 50 → skip check, open dialog
+ * - length 10 → raise InputFilter max
  */
-public class MainHook implements IXposedHookLoadPackage {
+public class SmsKeywordLimitPatch implements Patch {
 
-    private static final String TAG = "KeywordLimitBypass";
-    private static final String PKG = "com.meizu.safe";
+    public static final String PKG = "com.meizu.safe";
     private static final String CLS =
             "com.meizu.safe.blockService.blockui.SmsKeyWordActivity";
-
     private static final int MAX_LEN = 100;
 
     @Override
-    public void handleLoadPackage(XC_LoadPackage.LoadPackageParam lpparam) {
-        if (!PKG.equals(lpparam.packageName)) {
-            return;
-        }
-        log("loaded " + PKG + " process=" + lpparam.processName);
+    public String id() {
+        return "safe.sms_keyword_limit";
+    }
 
+    @Override
+    public String packageName() {
+        return PKG;
+    }
+
+    @Override
+    public void apply(XC_LoadPackage.LoadPackageParam lpparam) {
         ClassLoader cl = lpparam.classLoader;
         hookCountLimit(cl);
         hookLengthFilter(cl);
         hookLengthOnDialog(cl);
     }
 
-    /** n0(View): size>=50 shows limit dialog; else t0(). Always call t0(). */
+    /** n0(View): size>=50 shows limit; else t0(). Always call t0(). */
     private void hookCountLimit(ClassLoader cl) {
         try {
             Class<?> act = XposedHelpers.findClass(CLS, cl);
@@ -49,15 +51,15 @@ public class MainHook implements IXposedHookLoadPackage {
                             try {
                                 XposedHelpers.callMethod(param.thisObject, "t0");
                                 param.setResult(null);
-                                log("n0 bypassed → t0()");
+                                LogX.d("sms_kw: n0 bypassed → t0()");
                             } catch (Throwable t) {
-                                log("n0 bypass fail: " + t);
+                                LogX.e("sms_kw: n0 bypass fail", t);
                             }
                         }
                     });
-            log("hooked n0 (count limit)");
+            LogX.d("sms_kw: hooked n0");
         } catch (Throwable t) {
-            log("hook n0 failed: " + t);
+            LogX.e("sms_kw: hook n0 failed", t);
         }
     }
 
@@ -71,17 +73,17 @@ public class MainHook implements IXposedHookLoadPackage {
                     int orig = (int) param.args[0];
                     if (orig > 0 && orig < MAX_LEN) {
                         param.args[0] = MAX_LEN;
-                        log("InputFilter max " + orig + " → " + MAX_LEN);
+                        LogX.d("sms_kw: InputFilter max " + orig + " → " + MAX_LEN);
                     }
                 }
             });
-            log("hooked $n ctor (length limit)");
+            LogX.d("sms_kw: hooked $n ctor");
         } catch (Throwable t) {
-            log("hook $n failed: " + t);
+            LogX.e("sms_kw: hook $n failed", t);
         }
     }
 
-    /** After t0() builds the dialog EditText, force LengthFilter. */
+    /** After t0() builds dialog EditText, force LengthFilter. */
     private void hookLengthOnDialog(ClassLoader cl) {
         try {
             Class<?> act = XposedHelpers.findClass(CLS, cl);
@@ -94,20 +96,16 @@ public class MainHook implements IXposedHookLoadPackage {
                             ((TextView) edit).setFilters(new InputFilter[]{
                                     new InputFilter.LengthFilter(MAX_LEN)
                             });
-                            log("EditText filters → LengthFilter(" + MAX_LEN + ")");
+                            LogX.d("sms_kw: EditText → LengthFilter(" + MAX_LEN + ")");
                         }
                     } catch (Throwable t) {
-                        log("t0 after fail: " + t);
+                        LogX.e("sms_kw: t0 after fail", t);
                     }
                 }
             });
-            log("hooked t0 (dialog length)");
+            LogX.d("sms_kw: hooked t0");
         } catch (Throwable t) {
-            log("hook t0 failed: " + t);
+            LogX.e("sms_kw: hook t0 failed", t);
         }
-    }
-
-    private static void log(String msg) {
-        XposedBridge.log(TAG + ": " + msg);
     }
 }

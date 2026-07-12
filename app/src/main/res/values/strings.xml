@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">KeywordLimitBypass</string>
-    <string name="xposed_description">解除手机管家短信关键字拦截的数量(50)与长度(10)限制</string>
+    <string name="app_name">FlymeTweaks</string>
+    <string name="xposed_description">Flyme 系统应用补丁集：短信关键字限制 / 天气广告等</string>
 </resources>

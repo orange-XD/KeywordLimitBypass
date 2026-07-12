@@ -9,15 +9,15 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace 'com.meizu.safe.hook.keywordbypass'
+    namespace 'com.flyme.tweaks'
     compileSdk 36
 
     defaultConfig {
-        applicationId 'com.meizu.safe.hook.keywordbypass'
+        applicationId 'com.flyme.tweaks'
         minSdk 28
         targetSdk 36
-        versionCode 1
-        versionName '1.0.0'
+        versionCode 4
+        versionName '1.2.0'
     }
 
     signingConfigs {
@@ -48,6 +48,5 @@ android {
 }
 
 dependencies {
-    // compileOnly: Xposed API is provided by LSPosed at runtime
     compileOnly 'de.robv.android.xposed:api:82'
 }

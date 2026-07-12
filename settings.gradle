@@ -10,10 +10,9 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        // Xposed API
         maven { url 'https://api.xposed.info/' }
     }
 }
 
-rootProject.name = 'KeywordLimitBypass'
+rootProject.name = 'FlymeTweaks'
 include ':app'

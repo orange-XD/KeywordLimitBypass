@@ -2,5 +2,6 @@
 <resources>
     <string-array name="xposed_scope">
         <item>com.meizu.safe</item>
+        <item>com.meizu.flyme.weather</item>
     </string-array>
 </resources>

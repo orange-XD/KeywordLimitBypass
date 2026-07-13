@@ -3,5 +3,6 @@
     <string-array name="xposed_scope">
         <item>com.meizu.safe</item>
         <item>com.meizu.flyme.weather</item>
+        <item>com.android.packageinstaller</item>
     </string-array>
 </resources>

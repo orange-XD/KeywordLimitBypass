@@ -1,6 +1,7 @@
 package com.flyme.tweaks;
 
 import com.flyme.tweaks.patches.Patch;
+import com.flyme.tweaks.patches.installer.InstallerCleanPatch;
 import com.flyme.tweaks.patches.safe.SmsKeywordLimitPatch;
 import com.flyme.tweaks.patches.weather.WeatherAdKillPatch;
 import com.flyme.tweaks.patches.weather.WeatherNewsKillPatch;
@@ -22,7 +23,8 @@ public class MainHook implements IXposedHookLoadPackage {
     private static final List<Patch> PATCHES = Arrays.asList(
             new SmsKeywordLimitPatch(),
             new WeatherAdKillPatch(),
-            new WeatherNewsKillPatch()
+            new WeatherNewsKillPatch(),
+            new InstallerCleanPatch()
     );
 
     @Override

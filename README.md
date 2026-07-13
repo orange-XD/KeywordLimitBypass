@@ -7,6 +7,7 @@ LSPosed 模块：一组 **Flyme 系统应用补丁**（可扩展，非单一功�
 | `safe.sms_keyword_limit` | `com.meizu.safe` | 短信关键字：数量 50 / 长度 10 限制解除 | 手机管家 12.1.48 |
 | `weather.ad_kill` | `com.meizu.flyme.weather` | 天气广告：入口 no-ad + 禁 SDK init | 天气 54.3.60 |
 | `weather.news_kill` | `com.meizu.flyme.weather` | 二级页「相关推荐」News 信息流 | 天气 54.3.60 |
+| `installer.clean` | `com.android.packageinstaller` | 安装器：去病毒扫描 / 备案处置 / 商店联动 / 广告 | 软件包安装程序 16 |
 
 ## 需要
 
@@ -20,6 +21,7 @@ LSPosed 模块：一组 **Flyme 系统应用补丁**（可扩展，非单一功�
 3. 作用域勾选：
    - 手机管家 `com.meizu.safe`
    - 天气 `com.meizu.flyme.weather`
+   - 软件包安装程序 `com.android.packageinstaller`
 4. 重启设备（或强停对应 App）
 
 ## 编译
@@ -46,6 +48,7 @@ com.flyme.tweaks
 ├── patches.Patch       # 补丁接口
 ├── patches.safe.*      # 手机管家
 ├── patches.weather.*   # 天气
+├── patches.installer.* # 软件包安装程序
 └── util.LogX
 ```
 

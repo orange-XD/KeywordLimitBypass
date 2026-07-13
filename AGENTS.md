@@ -75,6 +75,25 @@ WeatherFeatureManager.f(DETAIL_NEWS | NEWS_LITE | NEWS_SDK)
 
 字符串：`recommendation_title` = 「相关推荐」(`0x7f120463`)。
 
+### `installer.clean` — 软件包安装程序去杂
+
+目标：`com.android.packageinstaller`，验证 **16 / vc36**。
+主路径：`InstallStart` → `FlymePackageInstallerActivity`。
+
+| 功能 | Hook | 作用 |
+|------|------|------|
+| 病毒扫描 | `startSafeCheckService(File)` → 设 `mIsVirusCheckResultSafe=true` + `mHandler` msg5 | 不绑 `meizu.safe.DetectingService`，直接 `onScanFinish` |
+| 处置本地库 | `fetchAppDisposal` → `-1`；`remoteUpdateAppDisposal` no-op | 不读 `com.meizu.safe.installer.appdisposal` |
+| 处置 UI | `showDisposal` no-op | state 4 空操作 |
+| 商店查询 | `getApkInfoFromMzAppCenter` → 清 `mzStoreAppInfo` 阻断标志 + `queryPackageInfoListener.onDone(null)` | 不走网络；补 `receivedMzStoreInfo` 门闩 |
+| 后置消毒 | `onQueryPkgInfoFinish` after：`isBlackApp=false` / `isDisposaled=0` / `icpStatus=true` | 防残留阻断 |
+| 广告 | `preloadAd` / `showAdView` / `refreshAd` no-op；`showAdDownload` → false | 安装页推荐广告 |
+
+**双门闩**：`mIsVirusCheckFinish` + `receivedMzStoreInfo` 都 true 后才跑 `afterScanAction` → `updateViewForNewState(3)`。
+两边都要完成本地完成，否则会卡扫描页。
+
+保留：APK 解析、未知来源确认、安装确认、真正 `PackageInstaller` 安装。
+
 ## 工程约定
 
 - `minSdk 28` / `compileSdk 36` / Java 17 / `versionCode` 递增
@@ -101,3 +120,4 @@ gradlew.bat assembleRelease
 - 不要为「以后可能」加设置页（用户明确要求时再加）
 - 不要在一个 Patch 里堆多个无关 App 的 hook
 - 不要 hook 天气 SDK 全套 API（优先业务入口）
+- 不要重打包系统 PackageInstaller；只 hook 业务入口

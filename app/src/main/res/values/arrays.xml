@@ -4,5 +4,6 @@
         <item>com.meizu.safe</item>
         <item>com.meizu.flyme.weather</item>
         <item>com.android.packageinstaller</item>
+        <item>com.meizu.mstore</item>
     </string-array>
 </resources>

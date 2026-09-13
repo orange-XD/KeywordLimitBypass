@@ -1,6 +1,8 @@
 package com.flyme.tweaks;
 
 import com.flyme.tweaks.patches.Patch;
+import com.flyme.tweaks.patches.appstore.AppStoreAdKillPatch;
+import com.flyme.tweaks.patches.appstore.AppStoreAdSdkSkipPatch;
 import com.flyme.tweaks.patches.installer.InstallerCleanPatch;
 import com.flyme.tweaks.patches.safe.SmsKeywordLimitPatch;
 import com.flyme.tweaks.patches.weather.WeatherAdKillPatch;
@@ -24,7 +26,9 @@ public class MainHook implements IXposedHookLoadPackage {
             new SmsKeywordLimitPatch(),
             new WeatherAdKillPatch(),
             new WeatherNewsKillPatch(),
-            new InstallerCleanPatch()
+            new InstallerCleanPatch(),
+            new AppStoreAdKillPatch(),
+            new AppStoreAdSdkSkipPatch()
     );
 
     @Override

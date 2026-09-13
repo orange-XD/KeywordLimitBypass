@@ -8,6 +8,8 @@ LSPosed 模块：一组 **Flyme 系统应用补丁**（可扩展，非单一功�
 | `weather.ad_kill` | `com.meizu.flyme.weather` | 天气广告：入口 no-ad + 禁 SDK init | 天气 54.3.60 |
 | `weather.news_kill` | `com.meizu.flyme.weather` | 二级页「相关推荐」News 信息流 | 天气 54.3.60 |
 | `installer.clean` | `com.android.packageinstaller` | 安装器：去病毒扫描 / 备案处置 / 商店联动 / 广告 | 软件包安装程序 16 |
+| `appstore.splash_ad_kill` | `com.meizu.mstore` | 应用商店开屏广告（自有素材 + 平台广告） | 应用商店 12.13.3 |
+| `appstore.ad_sdk_skip` | `com.meizu.mstore` | 应用商店：跳过广告 SDK 初始化 | 应用商店 12.13.3 |
 
 ## 需要
 
@@ -22,6 +24,7 @@ LSPosed 模块：一组 **Flyme 系统应用补丁**（可扩展，非单一功�
    - 手机管家 `com.meizu.safe`
    - 天气 `com.meizu.flyme.weather`
    - 软件包安装程序 `com.android.packageinstaller`
+   - 应用商店 `com.meizu.mstore`
 4. 重启设备（或强停对应 App）
 
 ## 编译

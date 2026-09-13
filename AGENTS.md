@@ -94,6 +94,64 @@ WeatherFeatureManager.f(DETAIL_NEWS | NEWS_LITE | NEWS_SDK)
 
 保留：APK 解析、未知来源确认、安装确认、真正 `PackageInstaller` 安装。
 
+### `appstore.splash_ad_kill` — 应用商店开屏广告
+
+目标：`com.meizu.mstore`，验证 **12.13.3**。
+
+```text
+BaseActivity.onCreate → rd.j.e(activity) → f() → b()
+  b()==true → f() return true → BaseActivity 跳过 setupOnCreate()，广告页接管
+```
+
+| 素材通路 | 开关 | 落点 |
+|----------|------|------|
+| 商店自有 | `key_show_store_splash` | MStoreSplashAdHelper → FirstAdActivity |
+| 平台广告 | `key_show_platform_splash` | MzAd 广告位 `886551970951` → SplashAdActivity |
+
+Hook：`rd.j.b()Z` → `false`。一处掐断两条通路，不动广告 SDK、不动 `sp_config`。
+b() 是纯判定（boolean 返回，无副作用），其后的 `a(true)` 冷启排行不受影响。
+
+开关来源：`GET apps/public/options` → `ServerParms.show_platform_splash` → `Lk7/d0.accept` → `Lk7/k0.i()` 写 `sp_config`。
+**不要** hook `Lk7/k0;->a/i`：那是所有布尔开关的公共出入口，会连带废掉其他配置。
+
+混淆名随版本会变；失效时搜字符串 `判断 checkFirstAd 之后，isRedirected = {}` 重新定位。
+
+### `appstore.ad_sdk_skip` — 应用商店广告 SDK 初始化跳过
+
+目标：`com.meizu.mstore`，验证 **12.13.3**。
+
+```text
+AdManager 6 个 init 重载 → 只有两个落点真正干活：
+  init(Context,String,boolean)                        ← 落点
+  init(Context,String,boolean,PluginInstallListener) ← 落点
+两者主体相同：幂等守卫 → 写 sContext/sAppId → installPlugin(isDebug)
+```
+
+重活只在 `installPlugin`（起线程加载插件 dex + 中介层组件派发）。
+
+Hook：`AdManager.installPlugin(Z)` 与 `installPlugin(Z,PluginInstallListener)` → no-op。
+
+| 保留 | 原因 |
+|------|------|
+| `sContext` / `sAppId` | init 里在 installPlugin 之前赋值；其它调用点不会拿到 null context |
+| `sAdDataLoaderProxy` | `<clinit>` 里已建，不依赖 init，不会 NPE |
+
+每次冷启都在白做的事（本补丁的目标）：
+
+```text
+AdLog-Plugin / AdLog-Mediation / AdLog-Host
+component load failed!: Didn't find class
+  "com.meizu.advertise.admediation.ttad.component.TtAdComponent"
+[init][dispatch] init sdk error: ad component not found: sdkName = Bytedance
+```
+
+穿山甲中介组件不在包里，每次都白找一次类 + 抛一次异常。
+
+副作用：商店其余广告位（首页 banner/信息流、详情页、搜索）一并失效。
+调用方：`rd.g.onPermissionClick`（首次同意隐私时）与 `com.meizu.flyme.policy.sdk.m` → `AdMediationManager.init` → `AdManager.init`。
+
+混淆名随版本会变；失效时搜 smali `AdManager;->init(` 与字符串 `AdSdk-plugin-load` 重定位。
+
 ## 工程约定
 
 - `minSdk 28` / `compileSdk 36` / Java 17 / `versionCode` 递增
